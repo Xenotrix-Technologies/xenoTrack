@@ -102,7 +102,7 @@ export default function MemberProfile() {
     <div>
       {/* Profile Header */}
       <div className="card" style={{ marginBottom: 24 }}>
-        <div className="card-body" style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+        <div className="card-body" style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--color-primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 36, color: 'var(--color-primary)', flexShrink: 0 }}>
             <BsPersonCircle />
           </div>
@@ -125,9 +125,9 @@ export default function MemberProfile() {
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', borderBottom: '2px solid var(--color-border)', marginBottom: 20, gap: 4 }}>
+      <div style={{ display: 'flex', borderBottom: '2px solid var(--color-border)', marginBottom: 20, gap: 4, overflowX: 'auto' }}>
         {TABS.map(t => (
-          <button key={t} onClick={() => setTab(t)} style={{ padding: '10px 18px', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 14, color: tab === t ? 'var(--color-primary)' : 'var(--color-text-secondary)', borderBottom: tab === t ? '2px solid var(--color-primary)' : '2px solid transparent', marginBottom: -2, fontFamily: 'inherit', transition: 'color .15s' }}>
+          <button key={t} onClick={() => setTab(t)} style={{ padding: '10px 18px', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 14, color: tab === t ? 'var(--color-primary)' : 'var(--color-text-secondary)', borderBottom: tab === t ? '2px solid var(--color-primary)' : '2px solid transparent', marginBottom: -2, fontFamily: 'inherit', transition: 'color .15s', whiteSpace: 'nowrap' }}>
             {t}
           </button>
         ))}

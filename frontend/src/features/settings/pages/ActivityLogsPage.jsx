@@ -24,11 +24,11 @@ export default function ActivityLogsPage() {
   const actionColor = action => {
     if (!action) return '';
     const a = action.toLowerCase();
-    if (a.includes('create') || a.includes('add')) return '#D1FAE5';
-    if (a.includes('delete') || a.includes('remove') || a.includes('reverse')) return '#FEE2E2';
-    if (a.includes('update') || a.includes('edit') || a.includes('change')) return '#FEF3C7';
-    if (a.includes('login') || a.includes('logout')) return '#EEF2FF';
-    return '#F1F5F9';
+    if (a.includes('create') || a.includes('add')) return 'var(--color-success-soft)';
+    if (a.includes('delete') || a.includes('remove') || a.includes('reverse')) return 'var(--color-danger-soft)';
+    if (a.includes('update') || a.includes('edit') || a.includes('change')) return 'var(--color-warning-soft)';
+    if (a.includes('login') || a.includes('logout')) return 'var(--color-info-soft)';
+    return 'var(--color-primary-light)';
   };
 
   return (

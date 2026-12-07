@@ -126,9 +126,9 @@ export default function PaymentsPage() {
       <Modal show={showReverse} onClose={() => setShowReverse(false)} title="Reverse Payment" size="sm">
         {reverseTarget && (
           <form onSubmit={handleReverse}>
-            <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: 8, padding: '10px 14px', marginBottom: 16, fontSize: 13 }}>
-              <div style={{ fontWeight: 700, color: '#991B1B' }}>⚠️ This action cannot be undone</div>
-              <div style={{ marginTop: 4, color: '#B91C1C' }}>Reversing {reverseTarget.receipt_number} — ₹{parseFloat(reverseTarget.amount).toLocaleString()}</div>
+            <div style={{ background: 'var(--color-danger-soft)', border: '1px solid var(--color-danger-border)', borderRadius: 8, padding: '10px 14px', marginBottom: 16, fontSize: 13 }}>
+              <div style={{ fontWeight: 700, color: 'var(--color-danger)' }}>⚠️ This action cannot be undone</div>
+              <div style={{ marginTop: 4, color: 'var(--color-danger)' }}>Reversing {reverseTarget.receipt_number} — ₹{parseFloat(reverseTarget.amount).toLocaleString()}</div>
             </div>
             <div className="form-group">
               <label className="form-label">Reason for Reversal <span className="required">*</span></label>

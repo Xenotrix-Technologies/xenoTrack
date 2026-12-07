@@ -7,6 +7,7 @@ import {
   BsReceiptCutoff, BsBarChart, BsGear, BsBoxArrowRight,
   BsShield, BsPersonCircle, BsClipboardCheck
 } from 'react-icons/bs';
+import logo from '../../../assets/xenotrack-logo.png';
 
 const adminNav = [
   { section: 'Overview', items: [
@@ -68,11 +69,8 @@ export default function Sidebar({ open, onClose }) {
   return (
     <aside className={`sidebar${open ? ' open' : ''}`}>
       <div className="sidebar-brand">
-        <div className="sidebar-brand-icon">X</div>
-        <div>
-          <div className="sidebar-brand-text">Xenotrack</div>
-          <div className="sidebar-brand-sub">Management Suite</div>
-        </div>
+        <img className="sidebar-brand-logo" src={logo} alt="Xenotrack" />
+        <div className="sidebar-brand-sub">Management Suite</div>
       </div>
 
       <nav className="sidebar-nav">

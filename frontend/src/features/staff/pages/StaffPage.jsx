@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { toast } from 'react-toastify';
 import { staffService } from '../../../services';
 import Modal from '../../../shared/components/ui/Modal';
-import { BsPlus, BsPencil, BsKeyFill, BsPersonCircle } from 'react-icons/bs';
+import { BsPlus, BsPencil, BsKeyFill, BsPersonCircle, BsSearch } from 'react-icons/bs';
 
 export default function StaffPage() {
   const [staff, setStaff] = useState([]);
@@ -14,15 +14,23 @@ export default function StaffPage() {
   const [form, setForm] = useState({ full_name: '', email: '', phone: '', password: '', designation: '', joining_date: '', can_collect_fees: false, can_edit_attendance: true, status: 'active' });
   const [resetPwd, setResetPwd] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [filters, setFilters] = useState({ search: '', status: '' });
 
   const load = useCallback(async () => {
     setLoading(true);
-    try { const r = await staffService.list({}); setStaff(r.data.data); }
+    try {
+      const r = await staffService.list(filters);
+      setStaff(r.data?.data || []);
+    }
     catch { toast.error('Failed to load staff'); }
     finally { setLoading(false); }
-  }, []);
+  }, [filters]);
 
-  useEffect(() => { load(); }, [load]);
+  // Debounce so typing in the search box doesn't fire a request per keystroke
+  useEffect(() => {
+    const timer = setTimeout(load, 250);
+    return () => clearTimeout(timer);
+  }, [load]);
 
   const openAdd = () => {
     setEditItem(null);
@@ -77,11 +85,55 @@ export default function StaffPage() {
         <button className="btn btn-primary" onClick={openAdd}><BsPlus size={18} /> Add Staff</button>
       </div>
 
+      {/* Filters */}
+      <div className="card" style={{ marginBottom: 20 }}>
+        <div className="card-body">
+          <div className="filters-row">
+            <div className="search-box flex-1" style={{ minWidth: 220 }}>
+              <BsSearch className="search-icon" />
+              <input
+                className="form-control"
+                placeholder="Search by name, email, or staff code…"
+                value={filters.search}
+                onChange={e => setFilters(f => ({ ...f, search: e.target.value }))}
+              />
+            </div>
+            <select
+              className="form-select"
+              style={{ width: 150 }}
+              value={filters.status}
+              onChange={e => setFilters(f => ({ ...f, status: e.target.value }))}
+            >
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            {(filters.search || filters.status) && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setFilters({ search: '', status: '' })}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div className="card">
         <div className="card-header"><h3 className="card-title">Staff ({staff.length})</h3></div>
         <div className="table-container">
           {loading ? <div className="loading-overlay"><div className="spinner" /></div> : !staff.length ? (
-            <div className="empty-state"><div className="empty-state-icon">👤</div><div className="empty-state-title">No staff accounts yet</div></div>
+            <div className="empty-state">
+              <div className="empty-state-icon">👤</div>
+              <div className="empty-state-title">
+                {filters.search || filters.status ? 'No staff match your filters' : 'No staff accounts yet'}
+              </div>
+              <div className="empty-state-desc">
+                {filters.search || filters.status ? 'Try adjusting your search or status filter' : 'Add your first staff account to get started'}
+              </div>
+            </div>
           ) : (
             <table className="table">
               <thead><tr><th>Staff</th><th>Email</th><th>Designation</th><th>Can Collect</th><th>Can Edit Att.</th><th>Status</th><th>Actions</th></tr></thead>

@@ -115,9 +115,9 @@ export default function GroupDetail() {
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', borderBottom: '2px solid var(--color-border)', marginBottom: 20, gap: 4 }}>
+      <div style={{ display: 'flex', borderBottom: '2px solid var(--color-border)', marginBottom: 20, gap: 4, overflowX: 'auto' }}>
         {TABS.map(t => (
-          <button key={t} onClick={() => setTab(t)} style={{ padding: '10px 18px', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 14, color: tab === t ? 'var(--color-primary)' : 'var(--color-text-secondary)', borderBottom: tab === t ? '2px solid var(--color-primary)' : '2px solid transparent', marginBottom: -2, fontFamily: 'inherit' }}>
+          <button key={t} onClick={() => setTab(t)} style={{ padding: '10px 18px', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: 14, color: tab === t ? 'var(--color-primary)' : 'var(--color-text-secondary)', borderBottom: tab === t ? '2px solid var(--color-primary)' : '2px solid transparent', marginBottom: -2, fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
             {t === 'Members' ? <><BsPeopleFill style={{ marginRight: 6 }} />{t} ({enrollments.length})</> : <><BsPersonBadgeFill style={{ marginRight: 6 }} />{t} ({staffAssignments.length})</>}
           </button>
         ))}

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { feeService } from '../../../services';
 import { BsPrinter, BsArrowLeft } from 'react-icons/bs';
+import logo from '../../../assets/xenotrack-logo.png';
 
 export default function ReceiptPage() {
   const { id } = useParams();
@@ -31,9 +32,16 @@ export default function ReceiptPage() {
 
       <div className="receipt-container">
         <div className="receipt-header">
-          <div className="receipt-logo">{institute?.name || 'Xenotrack'}</div>
-          {institute?.address && <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>{institute.address}</div>}
-          {institute?.phone && <div style={{ fontSize: 12, color: '#6B7280' }}>{institute.phone}</div>}
+          <div className="receipt-logo-badge">
+            <img
+              src={institute?.logo_url || logo}
+              alt={institute?.name || 'Xenotrack'}
+              className="receipt-logo-img"
+            />
+          </div>
+          {institute?.name && <div className="receipt-institute-name">{institute.name}</div>}
+          {institute?.address && <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginTop: 4 }}>{institute.address}</div>}
+          {institute?.phone && <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{institute.phone}</div>}
           <div className="receipt-title">Payment Receipt</div>
         </div>
 
@@ -74,24 +82,24 @@ export default function ReceiptPage() {
         </div>
 
         {/* Amount breakdown */}
-        <div style={{ background: '#F8FAFC', borderRadius: 10, padding: '14px 16px', margin: '16px 0', fontSize: 13 }}>
+        <div style={{ background: 'var(--color-bg)', borderRadius: 10, padding: '14px 16px', margin: '16px 0', fontSize: 13 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-            <span style={{ color: '#6B7280' }}>Original Amount</span>
+            <span style={{ color: 'var(--color-text-secondary)' }}>Original Amount</span>
             <span>₹{parseFloat(feeRecord.original_amount || 0).toLocaleString()}</span>
           </div>
           {parseFloat(feeRecord.discount_amount) > 0 && (
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span style={{ color: '#6B7280' }}>Discount</span>
-              <span style={{ color: '#10B981' }}>- ₹{parseFloat(feeRecord.discount_amount).toLocaleString()}</span>
+              <span style={{ color: 'var(--color-text-secondary)' }}>Discount</span>
+              <span style={{ color: 'var(--color-success)' }}>- ₹{parseFloat(feeRecord.discount_amount).toLocaleString()}</span>
             </div>
           )}
           {parseFloat(feeRecord.late_fee_amount) > 0 && (
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span style={{ color: '#6B7280' }}>Late Fee</span>
-              <span style={{ color: '#EF4444' }}>+ ₹{parseFloat(feeRecord.late_fee_amount).toLocaleString()}</span>
+              <span style={{ color: 'var(--color-text-secondary)' }}>Late Fee</span>
+              <span style={{ color: 'var(--color-danger)' }}>+ ₹{parseFloat(feeRecord.late_fee_amount).toLocaleString()}</span>
             </div>
           )}
-          <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: 8, display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+          <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: 8, display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
             <span>Total Due</span>
             <span>₹{parseFloat(feeRecord.final_amount || 0).toLocaleString()}</span>
           </div>
@@ -99,22 +107,22 @@ export default function ReceiptPage() {
 
         {/* Amount paid */}
         <div className="receipt-total">
-          <div style={{ fontSize: 12, color: '#6B7280', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '.08em', fontWeight: 600 }}>Amount Paid</div>
+          <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '.08em', fontWeight: 600 }}>Amount Paid</div>
           <div className="receipt-amount">₹{parseFloat(payment.amount).toLocaleString()}</div>
         </div>
 
         {/* Balance */}
         {parseFloat(feeRecord.outstanding_balance) > 0 && (
-          <div style={{ textAlign: 'center', marginTop: 8, fontSize: 13, color: '#EF4444', fontWeight: 600 }}>
+          <div style={{ textAlign: 'center', marginTop: 8, fontSize: 13, color: 'var(--color-danger)', fontWeight: 600 }}>
             Outstanding Balance: ₹{parseFloat(feeRecord.outstanding_balance).toLocaleString()}
           </div>
         )}
 
         {payment.notes && (
-          <div style={{ marginTop: 16, fontSize: 12, color: '#6B7280', textAlign: 'center' }}>Notes: {payment.notes}</div>
+          <div style={{ marginTop: 16, fontSize: 12, color: 'var(--color-text-secondary)', textAlign: 'center' }}>Notes: {payment.notes}</div>
         )}
 
-        <div style={{ marginTop: 24, textAlign: 'center', fontSize: 11, color: '#9CA3AF', borderTop: '1px dashed #E2E8F0', paddingTop: 16 }}>
+        <div style={{ marginTop: 24, textAlign: 'center', fontSize: 11, color: 'var(--color-text-muted)', borderTop: '1px dashed var(--color-border)', paddingTop: 16 }}>
           Thank you for your payment!<br />
           This is a computer-generated receipt.
         </div>

@@ -6,7 +6,7 @@ import { useAuth } from '../../../shared/context/AuthContext';
 import { BsCheckCircleFill, BsArrowLeft } from 'react-icons/bs';
 
 const STATUSES = ['present', 'absent', 'late', 'excused'];
-const STATUS_COLORS = { present: '#10B981', absent: '#EF4444', late: '#F59E0B', excused: '#7C3AED' };
+const STATUS_COLORS = { present: 'var(--color-success)', absent: 'var(--color-danger)', late: 'var(--color-warning)', excused: 'var(--color-info)' };
 
 export default function MarkAttendance() {
   const { sessionId } = useParams();
@@ -103,7 +103,7 @@ export default function MarkAttendance() {
               <div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>Late</div>
             </div>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 24, fontWeight: 800, color: '#7C3AED' }}>{records.filter(r => r.status === 'excused').length}</div>
+              <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--color-info)' }}>{records.filter(r => r.status === 'excused').length}</div>
               <div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>Excused</div>
             </div>
             <div style={{ textAlign: 'center' }}>

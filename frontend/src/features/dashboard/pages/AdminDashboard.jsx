@@ -19,7 +19,7 @@ const StatCard = ({ icon, label, value, sub }) => (
   </div>
 );
 
-const COLORS = ['#2563EB','#15803D','#B45309','#B91C1C','#0284C7'];
+const COLORS = ['#22283E','#5A5A66','#010715','#6B6B69','#C9C9C9'];
 
 export default function AdminDashboard() {
   const [data, setData] = useState(null);
@@ -65,15 +65,15 @@ export default function AdminDashboard() {
               <AreaChart data={charts.monthlyCollection}>
                 <defs>
                   <linearGradient id="colGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%"  stopColor="#4F46E5" stopOpacity={0.2}/>
-                    <stop offset="95%" stopColor="#4F46E5" stopOpacity={0}/>
+                    <stop offset="5%"  stopColor="#22283E" stopOpacity={0.22}/>
+                    <stop offset="95%" stopColor="#22283E" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#ECECEC" />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `₹${(v/1000).toFixed(0)}k`} />
                 <Tooltip formatter={v => `₹${v.toLocaleString()}`} />
-                <Area type="monotone" dataKey="total" stroke="#4F46E5" fill="url(#colGrad)" strokeWidth={2} />
+                <Area type="monotone" dataKey="total" stroke="#22283E" fill="url(#colGrad)" strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -85,13 +85,13 @@ export default function AdminDashboard() {
           <div className="card-body">
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={charts.attendanceTrend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#ECECEC" />
                 <XAxis dataKey="date" tick={{ fontSize: 11 }} tickFormatter={d => d?.slice(5)} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="present" name="Present" fill="#10B981" radius={[4,4,0,0]} />
-                <Bar dataKey="total"   name="Total"   fill="#C7D2FE" radius={[4,4,0,0]} />
+                <Bar dataKey="present" name="Present" fill="#22283E" radius={[4,4,0,0]} />
+                <Bar dataKey="total"   name="Total"   fill="#C9C9C9" radius={[4,4,0,0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

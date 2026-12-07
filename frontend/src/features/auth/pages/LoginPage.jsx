@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useAuth } from '../../../shared/context/AuthContext';
 import { BsArrowRight, BsCheck, BsShieldCheck } from 'react-icons/bs';
+import logo from '../../../assets/xenotrack-logo.png';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -38,44 +39,28 @@ export default function LoginPage() {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: '#090D16',
-      backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(30, 41, 59, 0.5) 0%, rgba(9, 13, 22, 1) 75%)',
+      backgroundColor: 'var(--palette-ink)',
+      backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(34, 40, 62, 0.55) 0%, var(--palette-ink) 75%)',
       padding: '24px',
-      color: '#0F172A'
+      color: 'var(--color-text)'
     }}>
       <div style={{ width: '100%', maxWidth: '400px' }}>
         
         {/* Brand Header */}
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <div style={{
-            width: '44px',
-            height: '44px',
-            borderRadius: '10px',
-            backgroundColor: '#0F172A',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#FFFFFF',
-            fontSize: '20px',
-            fontWeight: 800,
-            marginBottom: '16px',
-            letterSpacing: '-0.5px',
-            boxShadow: '0 8px 16px rgba(0, 0, 0, 0.4)'
-          }}>
-            X
-          </div>
-          <h1 style={{
-            color: '#F8FAFC',
-            fontSize: '22px',
-            fontWeight: 700,
-            margin: '0 0 6px 0',
-            letterSpacing: '-0.02em'
-          }}>
-            Xenotrack
-          </h1>
+          <img
+            src={logo}
+            alt="Xenotrack"
+            style={{
+              display: 'block',
+              width: '200px',
+              maxWidth: '70%',
+              height: 'auto',
+              margin: '0 auto 16px'
+            }}
+          />
           <p style={{
-            color: '#94A3B8',
+            color: 'rgba(201, 201, 201, 0.75)',
             margin: 0,
             fontSize: '13px',
             fontWeight: 400
@@ -86,17 +71,17 @@ export default function LoginPage() {
 
         {/* Login Surface */}
         <div style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-surface)',
           borderRadius: '12px',
-          border: '1px solid #E2E8F0',
+          border: '1px solid var(--color-border)',
           padding: '28px',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.2)'
+          boxShadow: '0 20px 25px -5px rgba(1, 7, 21, 0.35), 0 8px 10px -6px rgba(1, 7, 21, 0.28)'
         }}>
           <div style={{ marginBottom: '20px' }}>
-            <h2 style={{ fontSize: '17px', fontWeight: 600, color: '#0F172A', margin: '0 0 4px 0' }}>
+            <h2 style={{ fontSize: '17px', fontWeight: 600, color: 'var(--color-text)', margin: '0 0 4px 0' }}>
               Sign in to workspace
             </h2>
-            <p style={{ color: '#64748B', fontSize: '13px', margin: 0 }}>
+            <p style={{ color: 'var(--color-text-secondary)', fontSize: '13px', margin: 0 }}>
               Enter your institute credentials below
             </p>
           </div>
@@ -106,9 +91,9 @@ export default function LoginPage() {
               marginBottom: '18px',
               padding: '10px 14px',
               borderRadius: '6px',
-              backgroundColor: '#FEF2F2',
-              border: '1px solid #FECACA',
-              color: '#991B1B',
+              backgroundColor: 'var(--color-danger-soft)',
+              border: '1px solid var(--color-danger-border)',
+              color: 'var(--color-danger)',
               fontSize: '13px',
               lineHeight: 1.4,
               display: 'flex',
@@ -126,7 +111,7 @@ export default function LoginPage() {
                 display: 'block',
                 fontSize: '12px',
                 fontWeight: 600,
-                color: '#334155',
+                color: 'var(--color-text-secondary)',
                 marginBottom: '6px',
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em'
@@ -145,11 +130,11 @@ export default function LoginPage() {
                 style={{
                   height: '40px',
                   borderRadius: '6px',
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid var(--color-border-strong)',
                   fontSize: '14px',
                   padding: '0 12px',
-                  color: '#0F172A',
-                  backgroundColor: '#FFFFFF',
+                  color: 'var(--color-text)',
+                  backgroundColor: 'var(--color-surface)',
                   width: '100%'
                 }}
               />
@@ -160,7 +145,7 @@ export default function LoginPage() {
                 <label style={{
                   fontSize: '12px',
                   fontWeight: 600,
-                  color: '#334155',
+                  color: 'var(--color-text-secondary)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.04em',
                   margin: 0
@@ -179,11 +164,11 @@ export default function LoginPage() {
                 style={{
                   height: '40px',
                   borderRadius: '6px',
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid var(--color-border-strong)',
                   fontSize: '14px',
                   padding: '0 12px',
-                  color: '#0F172A',
-                  backgroundColor: '#FFFFFF',
+                  color: 'var(--color-text)',
+                  backgroundColor: 'var(--color-surface)',
                   width: '100%'
                 }}
               />
@@ -197,7 +182,7 @@ export default function LoginPage() {
                 width: '100%',
                 height: '40px',
                 borderRadius: '6px',
-                backgroundColor: '#0F172A',
+                backgroundColor: 'var(--color-primary)',
                 color: '#FFFFFF',
                 border: 'none',
                 fontWeight: 600,
@@ -223,7 +208,7 @@ export default function LoginPage() {
           <div style={{
             marginTop: '22px',
             paddingTop: '16px',
-            borderTop: '1px solid #F1F5F9'
+            borderTop: '1px solid var(--color-border-light)'
           }}>
             <div style={{
               display: 'flex',
@@ -234,13 +219,13 @@ export default function LoginPage() {
               <span style={{
                 fontSize: '11px',
                 fontWeight: 600,
-                color: '#64748B',
+                color: 'var(--color-text-secondary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em'
               }}>
                 Quick Demo Access
               </span>
-              <span style={{ fontSize: '11px', color: '#94A3B8' }}>Click to auto-fill</span>
+              <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>Click to auto-fill</span>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
@@ -250,15 +235,15 @@ export default function LoginPage() {
                 style={{
                   textAlign: 'left',
                   padding: '8px 10px',
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #E2E8F0',
+                  backgroundColor: 'var(--color-bg)',
+                  border: '1px solid var(--color-border)',
                   borderRadius: '6px',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease'
                 }}
               >
-                <div style={{ fontSize: '11px', fontWeight: 600, color: '#0F172A' }}>Admin</div>
-                <div style={{ fontSize: '11px', color: '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--color-text)' }}>Admin</div>
+                <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   admin@xenotrack.com
                 </div>
               </button>
@@ -269,15 +254,15 @@ export default function LoginPage() {
                 style={{
                   textAlign: 'left',
                   padding: '8px 10px',
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #E2E8F0',
+                  backgroundColor: 'var(--color-bg)',
+                  border: '1px solid var(--color-border)',
                   borderRadius: '6px',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease'
                 }}
               >
-                <div style={{ fontSize: '11px', fontWeight: 600, color: '#0F172A' }}>Staff</div>
-                <div style={{ fontSize: '11px', color: '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--color-text)' }}>Staff</div>
+                <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   staff@xenotrack.local
                 </div>
               </button>
@@ -290,14 +275,14 @@ export default function LoginPage() {
         <div style={{
           textAlign: 'center',
           marginTop: '20px',
-          color: '#64748B',
+          color: 'rgba(201, 201, 201, 0.72)',
           fontSize: '12px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: '6px'
         }}>
-          <BsShieldCheck size={14} color="#10B981" />
+          <BsShieldCheck size={14} color="#9CC4B0" />
           <span>Role-Based Access Control & Encrypted Sessions</span>
         </div>
 
