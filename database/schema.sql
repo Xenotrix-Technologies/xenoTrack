@@ -376,13 +376,13 @@ VALUES (1, 'Xenotrack Demo Institute', '123 Main Street, City, State 400001', '+
 -- Admin: admin@xenotrack.com / 12345xeno
 INSERT INTO users (id, institute_id, email, password_hash, role, full_name, phone, is_active)
 VALUES (1, 1, 'admin@xenotrack.com',
-  '12345xeno',
+  '$2a$12$WAimke2HTmkZzvvHceGqnecBLnvTZUNdkHXHs1BzBPFF3O2s1cRzG',
   'admin', 'Super Admin', '+91-9000000001', 1);
 
 -- Staff: staff@xenotrack.local / Staff@1234
 INSERT INTO users (id, institute_id, email, password_hash, role, full_name, phone, is_active)
 VALUES (2, 1, 'staff@xenotrack.local',
-  'Staff@1234',
+  '$2a$12$qqFGcPIh0uXm6keH8YKYN.nCt9NernPqHHeJ3fy6PNuYiDzTLoimO',
   'staff', 'Jane Staff', '+91-9000000002', 1);
 
 -- 4.3 Staff Profile

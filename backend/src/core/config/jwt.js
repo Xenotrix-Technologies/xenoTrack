@@ -1,6 +1,18 @@
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 
+if (process.env.NODE_ENV === 'production') {
+  const missing = ['JWT_SECRET', 'JWT_REFRESH_SECRET'].filter(
+    (key) => !process.env[key] || process.env[key].length < 32
+  );
+  if (missing.length > 0) {
+    throw new Error(`Missing or weak production JWT secrets: ${missing.join(', ')} (use at least 32 characters)`);
+  }
+  if (process.env.JWT_SECRET === process.env.JWT_REFRESH_SECRET) {
+    throw new Error('JWT_SECRET and JWT_REFRESH_SECRET must be different');
+  }
+}
+
 const ACCESS_SECRET  = process.env.JWT_SECRET          || 'dev_access_secret_change_me';
 const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET  || 'dev_refresh_secret_change_me';
 const ACCESS_EXP     = process.env.JWT_EXPIRES_IN      || '15m';

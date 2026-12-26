@@ -1,20 +1,191 @@
-version: '3.8'
-services:
-  mysql:
-    image: mysql:8.0
-    container_name: xenotrack_mysql
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: xenotrack_root
-      MYSQL_DATABASE: xenotrack
-      MYSQL_USER: xenotrack_user
-      MYSQL_PASSWORD: xenotrack_pass
-    ports:
-      - "3306:3306"
-    volumes:
-      - xenotrack_mysql_data:/var/lib/mysql
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
-    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
 
+services:
+
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: xenotrack-db
+
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - mysql_certs:/certs
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+    # Publish MySQL TLS CA for the backend so TLS certificate verification works.
+    # --require-secure-transport=ON enforces TLS for all client connections.
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        mkdir -p /certs
+        if [ -f /var/lib/mysql/ca.pem ]; then cp /var/lib/mysql/ca.pem /certs/ca.pem; chmod 644 /certs/ca.pem; fi
+        (
+          until [ -f /var/lib/mysql/ca.pem ]; do sleep 1; done
+          cp /var/lib/mysql/ca.pem /certs/ca.pem
+          chmod 644 /certs/ca.pem
+        ) &
+        exec docker-entrypoint.sh mysqld --require-secure-transport=ON
+
+    networks:
+      - xenotrack-network
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 --silent
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+
+  # Node.js Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: xenotrack-backend:${IMAGE_TAG:-latest}
+
+    container_name: xenotrack-backend
+
+    restart: unless-stopped
+
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      # MySQL container uses a self-signed certificate; trust the container's CA.
+      DB_SSL: 'true'
+      DB_SSL_CA: /certs/ca.pem
+
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+
+    volumes:
+      - mysql_certs:/certs:ro
+      - backend_uploads:/app/uploads
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    expose:
+      - "5000"
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+    networks:
+      - xenotrack-network
+
+
+  # React Frontend + Nginx
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    image: xenotrack-frontend:${IMAGE_TAG:-latest}
+
+    container_name: xenotrack-frontend
+
+    restart: unless-stopped
+
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+
+    networks:
+      - xenotrack-network
+
+
+# Persistent storage
 volumes:
-  xenotrack_mysql_data:
+  mysql_data:
+  mysql_certs:
+  backend_uploads:
+
+
+# Internal Docker network
+networks:
+  xenotrack-network:
+    driver: bridge

@@ -25,7 +25,7 @@ export default function ProgramsPage() {
     finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   const openAdd = () => {
     setEditItem(null);
@@ -44,7 +44,7 @@ export default function ProgramsPage() {
     try {
       if (editItem) { await programService.updateProgram(editItem.id, form); toast.success('Program updated'); }
       else { await programService.createProgram(form); toast.success('Program created'); }
-      setShowModal(false); load();
+      setShowModal(false); void load();
     } catch (err) { toast.error(err.response?.data?.message || 'Failed'); }
     finally { setSubmitting(false); }
   };
@@ -52,7 +52,7 @@ export default function ProgramsPage() {
   const toggleStatus = async p => {
     try {
       await programService.updateProgram(p.id, { ...p, status: p.status === 'active' ? 'inactive' : 'active' });
-      toast.success('Status updated'); load();
+      toast.success('Status updated'); void load();
     } catch { toast.error('Failed to update status'); }
   };
 

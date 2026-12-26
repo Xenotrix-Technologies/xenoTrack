@@ -34,7 +34,7 @@ export default function GroupsPage() {
     finally { setLoading(false); }
   }, [filterProgram, filterStatus]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   const toggleDay = day => {
     setForm(f => ({ ...f, scheduled_days: f.scheduled_days.includes(day) ? f.scheduled_days.filter(d => d !== day) : [...f.scheduled_days, day] }));
@@ -63,7 +63,7 @@ export default function GroupsPage() {
       const payload = { ...form, capacity: form.capacity ? Number(form.capacity) : null, scheduled_days: JSON.stringify(form.scheduled_days) };
       if (editItem) { await programService.updateGroup(editItem.id, payload); toast.success('Group updated'); }
       else { await programService.createGroup(payload); toast.success('Group created'); }
-      setShowModal(false); load();
+      setShowModal(false); void load();
     } catch (err) { toast.error(err.response?.data?.message || 'Failed'); }
     finally { setSubmitting(false); }
   };

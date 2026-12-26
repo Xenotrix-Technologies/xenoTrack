@@ -19,7 +19,7 @@ export default function ActivityLogsPage() {
     finally { setLoading(false); }
   }, [filters]);
 
-  useEffect(() => { load(1); }, [load]);
+  useEffect(() => { void load(1); }, [load]);
 
   const actionColor = action => {
     if (!action) return '';

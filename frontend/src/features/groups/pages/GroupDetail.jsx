@@ -34,20 +34,20 @@ export default function GroupDetail() {
     finally { setLoading(false); }
   }, [id]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   useEffect(() => {
     if (showEnroll) {
-      Promise.all([
+      void Promise.all([
         memberService.list({ status: 'active', limit: 200 }),
         feeService.listPlans({ status: 'active' }),
-      ]).then(([m, f]) => { setMembers(m.data.data); setFeePlans(f.data.data); });
+      ]).then(([m, f]) => { setMembers(m.data.data); setFeePlans(f.data.data); }).catch(console.error);
     }
   }, [showEnroll]);
 
   useEffect(() => {
     if (showStaff) {
-      staffService.list({ status: 'active' }).then(r => setAllStaff(r.data.data));
+      void staffService.list({ status: 'active' }).then(r => setAllStaff(r.data.data)).catch(console.error);
     }
   }, [showStaff]);
 
@@ -55,7 +55,7 @@ export default function GroupDetail() {
     e.preventDefault(); setEnrolling(true);
     try {
       await programService.enroll({ member_id: Number(enrollForm.member_id), program_id: group.program_id, group_id: Number(id), fee_plan_id: enrollForm.fee_plan_id || undefined });
-      toast.success('Member enrolled'); setShowEnroll(false); load();
+      toast.success('Member enrolled'); setShowEnroll(false); void load();
     } catch (err) { toast.error(err.response?.data?.message || 'Enrollment failed'); }
     finally { setEnrolling(false); }
   };
@@ -64,14 +64,14 @@ export default function GroupDetail() {
     e.preventDefault(); setAssigning(true);
     try {
       await programService.assignStaff(id, { staff_profile_id: Number(staffForm.staff_profile_id), is_primary: staffForm.is_primary });
-      toast.success('Staff assigned'); setShowStaff(false); load();
+      toast.success('Staff assigned'); setShowStaff(false); void load();
     } catch (err) { toast.error(err.response?.data?.message || 'Failed'); }
     finally { setAssigning(false); }
   };
 
   const handleRemoveStaff = async staffProfileId => {
     if (!window.confirm('Remove this staff from the group?')) return;
-    try { await programService.removeStaff(id, staffProfileId); toast.success('Staff removed'); load(); }
+    try { await programService.removeStaff(id, staffProfileId); toast.success('Staff removed'); void load(); }
     catch { toast.error('Failed to remove staff'); }
   };
 

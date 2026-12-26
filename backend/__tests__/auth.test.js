@@ -1,4 +1,5 @@
 const request = require('supertest');
+const bcrypt = require('bcryptjs');
 
 // Mock the database (Jest hoists jest.mock)
 jest.mock('../src/core/config/database', () => {
@@ -12,8 +13,6 @@ jest.mock('../src/core/config/database', () => {
   }));
   return { query, getConnection };
 });
-
-jest.mock('../src/config/database', () => require('../src/core/config/database'));
 
 const db = require('../src/core/config/database');
 const app = require('../src/app');
@@ -39,13 +38,13 @@ describe('Auth API', () => {
     expect(res.body.message).toMatch(/invalid/i);
   });
 
-  it('POST /api/auth/login - valid plain-text password returns tokens', async () => {
+  it('POST /api/auth/login - valid bcrypt password returns tokens', async () => {
     db.query.mockResolvedValueOnce([[
       {
         id: 1,
         institute_id: 1,
         email: 'admin@xenotrack.com',
-        password_hash: '12345xeno',
+        password_hash: bcrypt.hashSync('12345xeno', 4),
         role: 'admin',
         full_name: 'Super Admin',
         is_active: 1,
@@ -65,7 +64,28 @@ describe('Auth API', () => {
     expect(res.body.data.user.email).toBe('admin@xenotrack.com');
   });
 
-  it('POST /api/auth/login - wrong plain-text password returns 401', async () => {
+  it('POST /api/auth/login - wrong bcrypt password returns 401', async () => {
+    db.query.mockResolvedValueOnce([[
+      {
+        id: 1,
+        institute_id: 1,
+        email: 'admin@xenotrack.com',
+        password_hash: bcrypt.hashSync('12345xeno', 4),
+        role: 'admin',
+        full_name: 'Super Admin',
+        is_active: 1
+      }
+    ]]);
+
+    const res = await request(app).post('/api/auth/login').send({
+      email: 'admin@xenotrack.com',
+      password: 'wrongpassword'
+    });
+    expect(res.status).toBe(401);
+    expect(res.body.message).toMatch(/invalid/i);
+  });
+
+  it('POST /api/auth/login - legacy plain-text password hash is rejected', async () => {
     db.query.mockResolvedValueOnce([[
       {
         id: 1,
@@ -80,10 +100,9 @@ describe('Auth API', () => {
 
     const res = await request(app).post('/api/auth/login').send({
       email: 'admin@xenotrack.com',
-      password: 'wrongpassword'
+      password: '12345xeno'
     });
     expect(res.status).toBe(401);
-    expect(res.body.message).toMatch(/invalid/i);
   });
 
   it('GET /api/auth/me - no token returns 401', async () => {

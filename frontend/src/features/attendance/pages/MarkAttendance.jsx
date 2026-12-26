@@ -33,11 +33,11 @@ export default function MarkAttendance() {
         notes: m.notes || m.note || '',
       }));
       setRecords(initialRecords);
-    } catch { toast.error('Failed to load session'); navigate('/attendance'); }
+    } catch { toast.error('Failed to load session'); void navigate('/attendance'); }
     finally { setLoading(false); }
   }, [sessionId, navigate]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   const setStatus = (idx, status) => {
     setRecords(prev => prev.map((r, i) => i === idx ? { ...r, status } : r));
@@ -54,7 +54,7 @@ export default function MarkAttendance() {
     try {
       await attendanceService.saveBulk({ session_id: Number(sessionId), records });
       toast.success('Attendance saved successfully!');
-      load();
+      void load();
     } catch (err) { toast.error(err.response?.data?.message || 'Failed to save'); }
     finally { setSaving(false); }
   };
@@ -62,7 +62,7 @@ export default function MarkAttendance() {
   const handleUpdateSingle = async (record) => {
     try {
       await attendanceService.updateRecord(record.attendance_record_id, { status: record.status, notes: record.notes });
-      toast.success('Record updated'); setEditingId(null); load();
+      toast.success('Record updated'); setEditingId(null); void load();
     } catch (err) { toast.error(err.response?.data?.message || 'Update failed'); }
   };
 
@@ -171,7 +171,7 @@ export default function MarkAttendance() {
                     editingId === record.member_id ? (
                       <div style={{ display: 'flex', gap: 6 }}>
                         <button className="btn btn-sm btn-primary" onClick={() => handleUpdateSingle(record)}>Save</button>
-                        <button className="btn btn-sm btn-secondary" onClick={() => { setEditingId(null); load(); }}>Cancel</button>
+                        <button className="btn btn-sm btn-secondary" onClick={() => { setEditingId(null); void load(); }}>Cancel</button>
                       </div>
                     ) : (
                       <button className="btn btn-sm btn-secondary" onClick={() => setEditingId(record.member_id)}>Edit</button>

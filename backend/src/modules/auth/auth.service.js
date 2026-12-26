@@ -18,8 +18,8 @@ class AuthService {
       throw err;
     }
 
-    const isBcrypt = user.password_hash && (user.password_hash.startsWith('$2a$') || user.password_hash.startsWith('$2b$'));
-    const match = user.password_hash === password || (isBcrypt ? await bcrypt.compare(password, user.password_hash).catch(() => false) : false);
+    const isBcrypt = typeof user.password_hash === 'string' && /^\$2[aby]\$\d{2}\$/.test(user.password_hash);
+    const match = isBcrypt ? await bcrypt.compare(password, user.password_hash).catch(() => false) : false;
     if (!match) {
       const err = new Error('Invalid email or password');
       err.status = 401;
@@ -116,8 +116,8 @@ class AuthService {
 
   async changePassword({ userId, instituteId, currentPassword, newPassword, ipAddress }) {
     const currentHash = await authRepository.getPasswordHash(userId);
-    const isBcrypt = currentHash && (currentHash.startsWith('$2a$') || currentHash.startsWith('$2b$'));
-    const match = currentHash === currentPassword || (isBcrypt ? await bcrypt.compare(currentPassword, currentHash || '').catch(() => false) : false);
+    const isBcrypt = typeof currentHash === 'string' && /^\$2[aby]\$\d{2}\$/.test(currentHash);
+    const match = isBcrypt ? await bcrypt.compare(currentPassword, currentHash).catch(() => false) : false;
     if (!match) {
       const err = new Error('Current password is incorrect');
       err.status = 400;

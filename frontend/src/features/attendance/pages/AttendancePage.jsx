@@ -28,10 +28,10 @@ export default function AttendancePage() {
     finally { setLoading(false); }
   }, [filters]);
 
-  useEffect(() => { load(1); }, [load]);
+  useEffect(() => { void load(1); }, [load]);
 
   useEffect(() => {
-    programService.listGroups({ status: 'active' }).then(r => setGroups(r.data.data));
+    void programService.listGroups({ status: 'active' }).then(r => setGroups(r.data.data)).catch(console.error);
   }, []);
 
   const handleCreate = async e => {
@@ -40,7 +40,7 @@ export default function AttendancePage() {
       const r = await attendanceService.createSession({ group_id: Number(createForm.group_id), session_date: createForm.session_date });
       toast.success('Session created');
       setShowCreate(false);
-      navigate(`/attendance/mark/${r.data.data.id}`);
+      void navigate(`/attendance/mark/${r.data.data.id}`);
     } catch (err) { toast.error(err.response?.data?.message || 'Failed'); }
     finally { setCreating(false); }
   };

@@ -1,7 +1,6 @@
-const path = require('path');
-require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
-require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
-require('dotenv').config();
+// Load environment variables before importing any application modules
+require('./core/config/env');
+
 const app = require('./app');
 
 const PORT = process.env.PORT || 5000;

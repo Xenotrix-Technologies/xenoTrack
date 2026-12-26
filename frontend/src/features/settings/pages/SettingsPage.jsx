@@ -55,7 +55,7 @@ export default function SettingsPage() {
       .finally(() => setLoading(false));
 
     // 2. Load gender options
-    loadGenderOptions();
+    void loadGenderOptions();
   }, [loadGenderOptions]);
 
   const handleSave = async e => {
@@ -96,7 +96,7 @@ export default function SettingsPage() {
         toast.success('Gender option created');
       }
       setShowGenderModal(false);
-      loadGenderOptions();
+      void loadGenderOptions();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Operation failed');
     } finally {
@@ -108,7 +108,7 @@ export default function SettingsPage() {
     try {
       await settingsService.toggleGenderOptionStatus(opt.id);
       toast.success(`Option is now ${opt.status === 'active' ? 'inactive' : 'active'}`);
-      loadGenderOptions();
+      void loadGenderOptions();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to update status');
     }
@@ -121,7 +121,7 @@ export default function SettingsPage() {
     try {
       await settingsService.deleteGenderOption(opt.id);
       toast.success('Gender option deleted successfully');
-      loadGenderOptions();
+      void loadGenderOptions();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to delete gender option');
     }
@@ -142,7 +142,7 @@ export default function SettingsPage() {
       await settingsService.reorderGenderOptions(items);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to reorder');
-      loadGenderOptions();
+      void loadGenderOptions();
     }
   };
 

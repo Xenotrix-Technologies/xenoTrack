@@ -23,7 +23,7 @@ export default function AttendanceReport() {
   const [filters, setFilters] = useState({ from_date: monthStart, to_date: today, group_id: '', program_id: '', report_type: 'summary' });
 
   useEffect(() => {
-    Promise.all([programService.listGroups({ status: 'active' }), programService.listPrograms({ status: 'active' })]).then(([g, p]) => { setGroups(g.data.data); setPrograms(p.data.data); });
+    void Promise.all([programService.listGroups({ status: 'active' }), programService.listPrograms({ status: 'active' })]).then(([g, p]) => { setGroups(g.data.data); setPrograms(p.data.data); }).catch(console.error);
   }, []);
 
   const run = async () => {

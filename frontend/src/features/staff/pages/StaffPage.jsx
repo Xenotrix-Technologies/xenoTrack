@@ -57,7 +57,7 @@ export default function StaffPage() {
         await staffService.create(payload);
         toast.success('Staff account created');
       }
-      setShowModal(false); load();
+      setShowModal(false); void load();
     } catch (err) { toast.error(err.response?.data?.message || 'Failed'); }
     finally { setSubmitting(false); }
   };

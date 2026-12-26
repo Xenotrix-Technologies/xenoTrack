@@ -24,7 +24,7 @@ export default function LoginPage() {
     try {
       await login(form.email, form.password);
       toast.success('Signed in successfully');
-      navigate('/dashboard');
+      void navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please check your connection or credentials.');
       toast.error('Authentication failed');

@@ -35,10 +35,10 @@ export default function FeeRecordsPage() {
     finally { setLoading(false); }
   }, [filters]);
 
-  useEffect(() => { load(1); }, [load]);
+  useEffect(() => { void load(1); }, [load]);
 
   useEffect(() => {
-    Promise.all([memberService.list({ status: 'active', limit: 500 }), feeService.listPlans({ status: 'active' })]).then(([m, f]) => { setMembers(m.data.data); setFeePlans(f.data.data); });
+    void Promise.all([memberService.list({ status: 'active', limit: 500 }), feeService.listPlans({ status: 'active' })]).then(([m, f]) => { setMembers(m.data.data); setFeePlans(f.data.data); }).catch(console.error);
   }, []);
 
   const loadEnrollments = async (memberId) => {
@@ -50,7 +50,7 @@ export default function FeeRecordsPage() {
     e.preventDefault(); setSubmitting(true);
     try {
       await feeService.createRecord({ ...createForm, member_id: Number(createForm.member_id), original_amount: parseFloat(createForm.original_amount), discount_amount: parseFloat(createForm.discount_amount) || 0, late_fee_amount: parseFloat(createForm.late_fee_amount) || 0, enrollment_id: createForm.enrollment_id || undefined, fee_plan_id: createForm.fee_plan_id || undefined });
-      toast.success('Fee record created'); setShowCreate(false); load(1);
+      toast.success('Fee record created'); setShowCreate(false); void load(1);
     } catch (err) { toast.error(err.response?.data?.message || 'Failed'); }
     finally { setSubmitting(false); }
   };
@@ -59,7 +59,7 @@ export default function FeeRecordsPage() {
     e.preventDefault(); setSubmitting(true);
     try {
       const r = await feeService.createPayment({ fee_record_id: selectedRecord.id, amount: parseFloat(payForm.amount), payment_method: payForm.payment_method, payment_date: payForm.payment_date, transaction_ref: payForm.transaction_ref, notes: payForm.notes });
-      toast.success('Payment recorded!'); setShowPayment(false); load(pagination.page);
+      toast.success('Payment recorded!'); setShowPayment(false); void load(pagination.page);
     } catch (err) { toast.error(err.response?.data?.message || 'Payment failed'); }
     finally { setSubmitting(false); }
   };
@@ -146,7 +146,7 @@ export default function FeeRecordsPage() {
           <div className="grid grid-cols-2">
             <div className="form-group" style={{ gridColumn: '1/-1' }}>
               <label className="form-label">Member <span className="required">*</span></label>
-              <select className="form-select" value={createForm.member_id} onChange={e => { setCreateForm(f => ({ ...f, member_id: e.target.value, enrollment_id: '' })); loadEnrollments(e.target.value); }} required>
+              <select className="form-select" value={createForm.member_id} onChange={e => { setCreateForm(f => ({ ...f, member_id: e.target.value, enrollment_id: '' })); void loadEnrollments(e.target.value); }} required>
                 <option value="">Select member</option>
                 {members.map(m => <option key={m.id} value={m.id}>{m.full_name} ({m.member_code})</option>)}
               </select>
