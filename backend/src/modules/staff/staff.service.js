@@ -30,7 +30,8 @@ class StaffService {
       throw err;
     }
 
-    const userId = await staffRepository.createUser(instituteId, email, password, full_name, phone);
+    const passwordHash = await bcrypt.hash(password, 12);
+    const userId = await staffRepository.createUser(instituteId, email, passwordHash, full_name, phone);
 
     const maxId = await staffRepository.getMaxStaffId(instituteId);
     const prefix = await staffRepository.getStaffCodePrefix(instituteId);
@@ -71,7 +72,8 @@ class StaffService {
       throw err;
     }
 
-    await staffRepository.updatePassword(staff.user_id, newPassword);
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+    await staffRepository.updatePassword(staff.user_id, passwordHash);
     await activityLogger.log(instituteId, adminId, 'RESET_STAFF_PASSWORD', 'staff_profile', id, null, null, ipAddress);
     return { success: true, message: 'Password reset successfully' };
   }

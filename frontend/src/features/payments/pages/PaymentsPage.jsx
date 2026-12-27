@@ -31,11 +31,11 @@ export default function PaymentsPage() {
     finally { setLoading(false); }
   }, [filters]);
 
-  useEffect(() => { load(1); }, [load]);
+  useEffect(() => { void load(1); }, [load]);
 
   const handleReverse = async e => {
     e.preventDefault(); setReversing(true);
-    try { await feeService.reversePayment(reverseTarget.id, reverseReason); toast.success('Payment reversed'); setShowReverse(false); load(pagination.page); }
+    try { await feeService.reversePayment(reverseTarget.id, reverseReason); toast.success('Payment reversed'); setShowReverse(false); void load(pagination.page); }
     catch (err) { toast.error(err.response?.data?.message || 'Reversal failed'); }
     finally { setReversing(false); }
   };

@@ -21,7 +21,7 @@ export default function FeePlansPage() {
     finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   const openAdd = () => {
     setEditItem(null);
@@ -41,13 +41,13 @@ export default function FeePlansPage() {
       const payload = { ...form, amount: parseFloat(form.amount) || 0, due_day: form.due_day ? Number(form.due_day) : null, late_fee_amount: form.late_fee_amount ? parseFloat(form.late_fee_amount) : null, late_fee_after_days: form.late_fee_after_days ? Number(form.late_fee_after_days) : null, discount_amount: form.discount_amount ? parseFloat(form.discount_amount) : null };
       if (editItem) { await feeService.updatePlan(editItem.id, payload); toast.success('Fee plan updated'); }
       else { await feeService.createPlan(payload); toast.success('Fee plan created'); }
-      setShowModal(false); load();
+      setShowModal(false); void load();
     } catch (err) { toast.error(err.response?.data?.message || 'Failed'); }
     finally { setSubmitting(false); }
   };
 
   const toggle = async p => {
-    try { await feeService.updatePlan(p.id, { ...p, status: p.status === 'active' ? 'inactive' : 'active' }); toast.success('Status updated'); load(); }
+    try { await feeService.updatePlan(p.id, { ...p, status: p.status === 'active' ? 'inactive' : 'active' }); toast.success('Status updated'); void load(); }
     catch { toast.error('Failed'); }
   };
 

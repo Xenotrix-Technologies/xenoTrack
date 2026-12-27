@@ -1,13 +1,13 @@
-const path = require('path');
-require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
-require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
-require('dotenv').config();
+// Load environment variables before importing any application modules
+require('./core/config/env');
 
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 
+const db = require('./core/config/database');
 const { errorHandler, notFound } = require('./core/middleware/errorHandler');
 
 // Modular Monolith Routes
@@ -25,26 +25,44 @@ const settingsRoutes = require('./modules/settings/settings.routes');
 
 const app = express();
 
+// Behind Nginx/reverse proxy in Docker/prod, trust the first proxy hop so
+// req.ip, secure cookies, and rate limiting use X-Forwarded-* correctly.
+if (process.env.TRUST_PROXY) {
+  const v = process.env.TRUST_PROXY;
+  app.set('trust proxy', v === 'true' ? 1 : v === 'false' ? false : (Number.isNaN(Number(v)) ? v : Number(v)));
+} else if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 // ── Security & Middleware ──
 app.use(helmet({
   crossOriginResourcePolicy: false,
 }));
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 const allowedOrigins = [
   process.env.FRONTEND_URL,
   'http://localhost:3000',
   'http://localhost:5173',
+  'http://localhost:8080',
+  'https://localhost:8443',
   'http://127.0.0.1:3000',
   'http://127.0.0.1:5173',
+  'http://127.0.0.1:8080',
+  'https://127.0.0.1:8443',
 ].filter(Boolean);
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow local development origins and tools without origin header (Postman, curl)
-    if (!origin || allowedOrigins.includes(origin) || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+    // Allow tools without an origin header (Postman, curl), configured origins,
+    // and arbitrary localhost ports only outside production.
+    if (!origin || allowedOrigins.includes(origin) || (!isProduction && (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')))) {
       return callback(null, true);
     }
-    return callback(new Error('CORS blocked: origin not allowed'));
+    const err = new Error('CORS blocked: origin not allowed');
+    err.status = 403;
+    return callback(err);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -54,14 +72,22 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 if (process.env.NODE_ENV !== 'test') {
-  app.use(morgan('dev'));
+  // Structured Apache combined format in production; concise dev format locally.
+  app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 }
 
 // ── Static uploads ──
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
-// ── Health check (public) ──
-app.get('/api/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
+// ── Health check (public; verifies DB connectivity) ──
+app.get('/api/health', async (req, res) => {
+  try {
+    await db.query('SELECT 1');
+    res.json({ status: 'ok', db: 'ok', timestamp: new Date().toISOString() });
+  } catch (err) {
+    res.status(503).json({ status: 'degraded', db: 'error', message: err.message });
+  }
+});
 
 // ── Modular Domain API Routes ──
 app.use('/api/auth', authRoutes);

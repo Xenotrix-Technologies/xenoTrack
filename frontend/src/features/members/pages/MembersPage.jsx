@@ -38,7 +38,7 @@ export default function MembersPage() {
     finally { setLoading(false); }
   }, [filters]);
 
-  useEffect(() => { load(1); }, [load]);
+  useEffect(() => { void load(1); }, [load]);
   useEffect(() => {
     Promise.all([
       programService.listPrograms({ status:'active' }),
@@ -80,7 +80,7 @@ export default function MembersPage() {
         toast.success('Member created');
       }
       setShowModal(false);
-      load(1);
+      void load(1);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Operation failed');
     } finally { setSubmitting(false); }
@@ -91,7 +91,7 @@ export default function MembersPage() {
     try {
       await memberService.updateStatus(id, status);
       toast.success('Status updated');
-      load(pagination.page);
+      void load(pagination.page);
     } catch { toast.error('Failed to update status'); }
   };
 

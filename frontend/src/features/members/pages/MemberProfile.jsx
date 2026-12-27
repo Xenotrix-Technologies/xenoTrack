@@ -40,21 +40,21 @@ export default function MemberProfile() {
     try {
       const res = await memberService.getById(id);
       setMember(res.data.data);
-    } catch { toast.error('Failed to load member'); navigate('/members'); }
+    } catch { toast.error('Failed to load member'); void navigate('/members'); }
     finally { setLoading(false); }
   }, [id, navigate]);
 
   useEffect(() => {
-    load();
+    void load();
     fetchGenders();
   }, [load, fetchGenders]);
 
   useEffect(() => {
     if (showEnroll) {
-      Promise.all([
+      void Promise.all([
         programService.listPrograms({ status: 'active' }),
         feeService.listPlans({ status: 'active' }),
-      ]).then(([p, f]) => { setPrograms(p.data.data); setFeePlans(f.data.data); });
+      ]).then(([p, f]) => { setPrograms(p.data.data); setFeePlans(f.data.data); }).catch(console.error);
     }
   }, [showEnroll]);
 
@@ -79,7 +79,7 @@ export default function MemberProfile() {
 
   const handleSaveEdit = async e => {
     e.preventDefault(); setSaving(true);
-    try { await memberService.update(id, editForm); toast.success('Member updated'); setShowEdit(false); load(); }
+    try { await memberService.update(id, editForm); toast.success('Member updated'); setShowEdit(false); void load(); }
     catch (err) { toast.error(err.response?.data?.message || 'Update failed'); }
     finally { setSaving(false); }
   };
@@ -88,7 +88,7 @@ export default function MemberProfile() {
     e.preventDefault(); setEnrolling(true);
     try {
       await groupService.enroll({ member_id: Number(id), ...enrollForm });
-      toast.success('Member enrolled'); setShowEnroll(false); load();
+      toast.success('Member enrolled'); setShowEnroll(false); void load();
     } catch (err) { toast.error(err.response?.data?.message || 'Enrollment failed'); }
     finally { setEnrolling(false); }
   };

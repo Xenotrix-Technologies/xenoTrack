@@ -14,7 +14,7 @@ export default function ReceiptPage() {
   useEffect(() => {
     feeService.getReceipt(id)
       .then(r => setReceipt(r.data.data))
-      .catch(() => { toast.error('Receipt not found'); navigate('/payments'); })
+      .catch(() => { toast.error('Receipt not found'); void navigate('/payments'); })
       .finally(() => setLoading(false));
   }, [id, navigate]);
 
